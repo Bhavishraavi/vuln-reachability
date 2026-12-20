@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="900" viewBox="0 0 1360 900" role="img" aria-label="Vulnerability Reachability and OpenVEX Prioritizer System Architecture">
+  <rect x="0" y="0" width="1360" height="900" rx="18" fill="#070b14"/>
+  <rect x="18" y="18" width="1324" height="864" rx="14" fill="#0b1222" stroke="#1e293b" stroke-width="2"/>
+
+  <!-- Header -->
+  <text x="46" y="58" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="700">Vulnerability Reachability &amp; OpenVEX Prioritizer — Architecture</text>
+  <text x="46" y="84" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="13.5">Inter-Procedural Python AST Call-Graph Analyzer · Condition-Aware Sink Verification · Auto-Patcher · OpenVEX v0.2.0 &amp; SARIF v2.1.0</text>
+
+  <rect x="866" y="34" width="212" height="40" rx="20" fill="#0f2942" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="972" y="59" fill="#7dd3fc" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">10 CVE SINKS · 4 VERDICTS</text>
+
+  <rect x="1092" y="34" width="222" height="40" rx="20" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+  <text x="1203" y="59" fill="#34d399" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">FIX: 4 -&gt; 0 (10/10 TESTS)</text>
+
+  <line x1="46" y1="104" x2="1314" y2="104" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Stage 1 -->
+  <text x="46" y="130" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.2">STAGE 1 · CYCLONEDX SBOM INGESTION &amp; AST CALL-GRAPH CONSTRUCTION</text>
+
+  <rect x="46" y="144" width="615" height="122" rx="10" fill="#111b30" stroke="#334155" stroke-width="1.5"/>
+  <text x="66" y="172" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">CycloneDX SBOM &amp; CVE Catalog (advisories.py)</text>
+  <text x="66" y="195" fill="#c4b5fd" font-family="Consolas, monospace" font-size="12.5">sbom.cdx.json + BUILTIN_ADVISORIES (10 CVEs)  --&gt;  load_sbom()</text>
+  <text x="66" y="218" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">• Normalizes PyPI component names per PEP 503 and tracks direct/transitive deps</text>
+  <text x="66" y="239" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">• Compares installed_version &lt; fixed_version before triggering reachability checks</text>
+  <text x="66" y="258" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">• Maps CVE sinks: pyyaml, jinja2, lxml, requests, pyjwt, pillow, sqlparse, urllib3, etc.</text>
+
+  <rect x="699" y="144" width="615" height="122" rx="10" fill="#111b30" stroke="#334155" stroke-width="1.5"/>
+  <text x="719" y="172" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Static Python AST Call-Graph Builder (ast_graph.py)</text>
+  <text x="719" y="195" fill="#7dd3fc" font-family="Consolas, monospace" font-size="12.5">app/**/*.py (excl. tests/.venv)  --&gt;  build_call_graph()</text>
+  <text x="719" y="218" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">• Resolves cross-file imports, aliases (as), relative imports, and self.method edges</text>
+  <text x="719" y="239" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">• Discovers HTTP/CLI entrypoints (@router.*, @cli.command, main, __main__)</text>
+  <text x="719" y="258" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">• Records ExternalCallSite kwargs and local variable bindings (XMLParser) with file:line</text>
+
+  <!-- Stage 1 -> Stage 2 Arrows -->
+  <line x1="353" y1="266" x2="256" y2="314" stroke="#38bdf8" stroke-width="2"/>
+  <polygon points="251,320 255,308 265,315" fill="#38bdf8"/>
+  <line x1="680" y1="266" x2="680" y2="314" stroke="#a78bfa" stroke-width="2"/>
+  <polygon points="680,320 674,310 686,310" fill="#a78bfa"/>
+  <line x1="1006" y1="266" x2="1104" y2="314" stroke="#f59e0b" stroke-width="2"/>
+  <polygon points="1110,320 1098,318 1104,307" fill="#f59e0b"/>
+
+  <!-- Stage 2 -->
+  <text x="46" y="308" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.2">STAGE 2 · BFS REACHABILITY TRIAGE, CONDITION GUARDS &amp; AUTO-PATCH ENGINE</text>
+
+  <!-- Column 1: Triage Classifier -->
+  <rect x="46" y="322" width="405" height="270" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+  <text x="66" y="352" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700">1. Reachability Classifier (4 Verdicts)</text>
+  <line x1="66" y1="364" x2="431" y2="364" stroke="#1e293b" stroke-width="1"/>
+
+  <rect x="66" y="378" width="112" height="22" rx="4" fill="#4c0519" stroke="#f43f5e" stroke-width="1"/>
+  <text x="122" y="393" fill="#fda4af" font-family="Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle">REACHABLE</text>
+  <text x="188" y="393" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">Entrypoint reaches unsafe sink</text>
+
+  <rect x="66" y="408" width="112" height="22" rx="4" fill="#451a03" stroke="#f59e0b" stroke-width="1"/>
+  <text x="122" y="423" fill="#fcd34d" font-family="Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle">DEAD_CODE</text>
+  <text x="188" y="423" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">Sink disconnected from entrypoints</text>
+
+  <rect x="66" y="438" width="112" height="22" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+  <text x="122" y="453" fill="#6ee7b7" font-family="Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle">SAFE_USAGE</text>
+  <text x="188" y="453" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">Only hardened/non-CVE APIs called</text>
+
+  <rect x="66" y="468" width="112" height="22" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+  <text x="122" y="483" fill="#cbd5e1" font-family="Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle">NOT_IMPORTED</text>
+  <text x="188" y="483" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">SBOM package unused in source</text>
+
+  <rect x="66" y="504" width="365" height="74" rx="8" fill="#081224" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="78" y="524" fill="#7dd3fc" font-family="Consolas, monospace" font-size="11.5" font-weight="700">BFS Shortest Call-Path Witness:</text>
+  <text x="78" y="544" fill="#cbd5e1" font-family="Consolas, monospace" font-size="11">app/routes.py:ingest_config</text>
+  <text x="78" y="562" fill="#34d399" font-family="Consolas, monospace" font-size="11">-&gt; manifest.py:parse_config -&gt; yaml.load:6</text>
+
+  <!-- Column 2: Condition Guards -->
+  <rect x="477" y="322" width="405" height="270" rx="12" fill="#0f172a" stroke="#a78bfa" stroke-width="2"/>
+  <text x="497" y="352" fill="#a78bfa" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700">2. Condition-Aware Sink Guards</text>
+  <line x1="497" y1="364" x2="862" y2="364" stroke="#1e293b" stroke-width="1"/>
+
+  <text x="497" y="390" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">PyYAML (CVE-2020-14343 · CWE-502)</text>
+  <text x="497" y="408" fill="#94a3b8" font-family="Consolas, monospace" font-size="11.5">Flags yaml.load unless Loader=SafeLoader</text>
+
+  <text x="497" y="434" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">Jinja2 (CVE-2024-22195 · CWE-79)</text>
+  <text x="497" y="452" fill="#94a3b8" font-family="Consolas, monospace" font-size="11.5">Flags Template/Environment if autoescape!=True</text>
+
+  <text x="497" y="478" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">lxml (CVE-2021-43818 · CWE-611)</text>
+  <text x="497" y="496" fill="#94a3b8" font-family="Consolas, monospace" font-size="11.5">Resolves parser= var for resolve_entities=False</text>
+
+  <text x="497" y="522" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">PyJWT &amp; Requests (CWE-347 / CWE-295)</text>
+  <text x="497" y="540" fill="#94a3b8" font-family="Consolas, monospace" font-size="11.5">Flags verify_signature:False &amp; verify=False</text>
+
+  <text x="497" y="574" fill="#c4b5fd" font-family="Consolas, monospace" font-size="12">Non-reachable CVEs emit OpenVEX not_affected</text>
+
+  <!-- Column 3: Auto-Patcher -->
+  <rect x="908" y="322" width="406" height="270" rx="12" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+  <text x="928" y="352" fill="#fbbf24" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700">3. Auto-Patcher &amp; Proof (patcher.py)</text>
+  <line x1="928" y1="364" x2="1294" y2="364" stroke="#1e293b" stroke-width="1"/>
+
+  <text x="928" y="390" fill="#cbd5e1" font-family="Consolas, monospace" font-size="12">yaml.load(..., FullLoader) -&gt; yaml.safe_load</text>
+  <text x="928" y="416" fill="#cbd5e1" font-family="Consolas, monospace" font-size="12">jinja2.Template(x) -&gt; Environment(autoescape)</text>
+  <text x="928" y="442" fill="#cbd5e1" font-family="Consolas, monospace" font-size="12">verify_signature:False -&gt; algorithms=["HS256"]</text>
+  <text x="928" y="468" fill="#cbd5e1" font-family="Consolas, monospace" font-size="12">requests.post(verify=False) -&gt; verify=True</text>
+  <text x="928" y="494" fill="#cbd5e1" font-family="Consolas, monospace" font-size="12">lxml.fromstring -&gt; XMLParser(resolve_entities)</text>
+  <text x="928" y="520" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">+ Targeted SBOM bump only if non-mitigable sink</text>
+
+  <rect x="928" y="544" width="366" height="36" rx="6" fill="#172554" stroke="#38bdf8" stroke-width="1"/>
+  <text x="1111" y="567" fill="#93c5fd" font-family="Consolas, monospace" font-size="12.5" font-weight="700" text-anchor="middle">In-Memory Re-Scan: 4 -&gt; 0 Reachable CVEs</text>
+
+  <!-- Stage 2 -> Stage 3 Arrows -->
+  <line x1="248" y1="592" x2="248" y2="634" stroke="#475569" stroke-width="2"/>
+  <polygon points="248,640 242,630 254,630" fill="#475569"/>
+  <line x1="680" y1="592" x2="680" y2="634" stroke="#475569" stroke-width="2"/>
+  <polygon points="680,640 674,630 686,630" fill="#475569"/>
+  <line x1="1111" y1="592" x2="1111" y2="634" stroke="#475569" stroke-width="2"/>
+  <polygon points="1111,640 1105,630 1117,630" fill="#475569"/>
+
+  <!-- Stage 3 -->
+  <text x="46" y="630" fill="#10b981" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.2">STAGE 3 · MEASURED TRIAGE BENCHMARKS, OPENVEX/SARIF &amp; WORKBENCH UI</text>
+
+  <rect x="46" y="644" width="615" height="156" rx="10" fill="#111b30" stroke="#10b981" stroke-width="1.5"/>
+  <text x="66" y="672" fill="#34d399" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Measured Results (datasets/ &amp; pytest)</text>
+  <line x1="66" y1="684" x2="641" y2="684" stroke="#1e293b" stroke-width="1"/>
+  <text x="66" y="708" fill="#f1f5f9" font-family="Consolas, monospace" font-size="12">vulnerable_service: 10 CVEs -&gt; 4 Reachable | 6 Suppressed (60.0% cut)</text>
+  <text x="66" y="732" fill="#cbd5e1" font-family="Consolas, monospace" font-size="12">triage_breakdown  : 2 DeadCode · 1 SafeUsage · 3 NotImported</text>
+  <text x="66" y="756" fill="#34d399" font-family="Consolas, monospace" font-size="12">after_auto_patch  : 4 -&gt; 0 Reachable (3 -&gt; 0 Crit/High) · 4 patches</text>
+  <text x="66" y="780" fill="#94a3b8" font-family="Consolas, monospace" font-size="12">hardened_service  : 5 SBOM CVEs -&gt; 0 Reachable (100.0% cut) · 10/10 tests</text>
+
+  <rect x="699" y="644" width="295" height="72" rx="10" fill="#111b30" stroke="#334155" stroke-width="1.5"/>
+  <text x="717" y="672" fill="#fcd34d" font-family="Segoe UI, Arial, sans-serif" font-size="16.5" font-weight="700">OpenVEX v0.2.0 Export</text>
+  <text x="717" y="695" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">Machine-readable affected/not_affected</text>
+
+  <rect x="1019" y="644" width="295" height="72" rx="10" fill="#111b30" stroke="#334155" stroke-width="1.5"/>
+  <text x="1037" y="672" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="16.5" font-weight="700">SARIF v2.1.0 &amp; CLI Gate</text>
+  <text x="1037" y="695" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">Alerts strictly on reachable file:line sinks</text>
+
+  <rect x="699" y="728" width="295" height="72" rx="10" fill="#111b30" stroke="#334155" stroke-width="1.5"/>
+  <text x="717" y="756" fill="#c4b5fd" font-family="Segoe UI, Arial, sans-serif" font-size="16.5" font-weight="700">FastAPI Workbench UI</text>
+  <text x="717" y="779" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">Call-path witnesses, diffs &amp; AST sandbox</text>
+
+  <rect x="1019" y="728" width="295" height="72" rx="10" fill="#111b30" stroke="#334155" stroke-width="1.5"/>
+  <text x="1037" y="756" fill="#34d399" font-family="Segoe UI, Arial, sans-serif" font-size="16.5" font-weight="700">GitHub Actions CI Gate</text>
+  <text x="1037" y="779" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">SHA-pinned vex-ci.yml on push &amp; PRs</text>
+
+  <!-- Footer -->
+  <rect x="46" y="816" width="1268" height="48" rx="10" fill="#0f1c2e" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="66" y="845" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">ARCHITECTURE SUMMARY:</text>
+  <text x="242" y="845" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="13">Proves CVE exploitability via Python AST call graphs and condition rules, filtering 60%-100% of SBOM alert noise and verifying zero reachable blockers in memory.</text>
+</svg>

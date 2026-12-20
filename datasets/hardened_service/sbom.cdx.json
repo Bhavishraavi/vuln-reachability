@@ -1,0 +1,19 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "name": "hardened-microservice",
+      "version": "2.0.0",
+      "type": "application"
+    }
+  },
+  "components": [
+    {"name": "pyyaml", "version": "5.3.1", "purl": "pkg:pypi/pyyaml@5.3.1", "direct": true},
+    {"name": "jinja2", "version": "3.1.2", "purl": "pkg:pypi/jinja2@3.1.2", "direct": true},
+    {"name": "lxml", "version": "4.9.0", "purl": "pkg:pypi/lxml@4.9.0", "direct": true},
+    {"name": "requests", "version": "2.30.0", "purl": "pkg:pypi/requests@2.30.0", "direct": true},
+    {"name": "pillow", "version": "9.3.0", "purl": "pkg:pypi/pillow@9.3.0", "direct": false}
+  ]
+}

@@ -1,0 +1,34 @@
+name: VEX Reachability CI Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@0a5c61591373683505ea898e09a3ea4f39a3b9c5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && pip install -e ".[dev]"
+
+      - name: Run unit and API test suite
+        run: pytest -v
+
+      - name: Verify hardened dataset CI gate
+        run: vex-audit scan --repo datasets/hardened_service --sbom datasets/hardened_service/sbom.cdx.json --max-reachable 0 --vex-out reports/output/hardened.vex.json
+
+      - name: Verify auto-patcher eliminates vulnerable dataset reachability
+        run: vex-audit fix --repo datasets/vulnerable_service --sbom datasets/vulnerable_service/sbom.cdx.json --out reports/output/patches.json

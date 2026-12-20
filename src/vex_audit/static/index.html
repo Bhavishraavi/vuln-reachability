@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vulnerability Reachability &amp; OpenVEX Workbench</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0e1729;
+      --panel-alt: #131f36;
+      --border: #1e2d4a;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --amber: #f59e0b;
+      --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #0c1424 0%, #070b14 100%);
+      padding: 20px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.01em; }
+    .subtitle { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    select, button {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    button.primary { background: #0369a1; border-color: #38bdf8; font-weight: 600; }
+    button.success { background: #065f46; border-color: #10b981; font-weight: 600; }
+    button:hover { filter: brightness(1.12); }
+    main { max-width: 1360px; margin: 0 auto; padding: 22px 28px 48px; }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .metric-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .metric-val { font-size: 1.85rem; font-weight: 700; margin-top: 4px; }
+    .val-rose { color: #fb7185; }
+    .val-emerald { color: #34d399; }
+    .val-cyan { color: var(--cyan); }
+    .val-amber { color: #fbbf24; }
+    .val-violet { color: var(--violet); }
+    .section-title {
+      font-size: 0.96rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cyan);
+      margin: 22px 0 10px;
+      font-weight: 700;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+      font-size: 0.86rem;
+    }
+    th { background: var(--panel-alt); color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      font-family: Consolas, monospace;
+    }
+    .badge-reachable { background: #4c0519; color: #fda4af; border: 1px solid #f43f5e; }
+    .badge-dead { background: #451a03; color: #fcd34d; border: 1px solid #f59e0b; }
+    .badge-safe { background: #064e3b; color: #6ee7b7; border: 1px solid #10b981; }
+    .badge-unimported { background: #1e293b; color: #cbd5e1; border: 1px solid #475569; }
+    .call-path {
+      font-family: Consolas, monospace;
+      font-size: 0.79rem;
+      color: #7dd3fc;
+      background: #081224;
+      padding: 6px 9px;
+      border-radius: 6px;
+      margin-top: 6px;
+      word-break: break-word;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+    textarea {
+      width: 100%;
+      min-height: 210px;
+      background: #060b14;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: Consolas, monospace;
+      font-size: 0.84rem;
+      resize: vertical;
+    }
+    pre {
+      background: #060b14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      font-family: Consolas, monospace;
+      font-size: 0.8rem;
+      margin: 8px 0 0;
+      max-height: 360px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Vulnerability Reachability &amp; OpenVEX Prioritizer</h1>
+      <div class="subtitle">Static Python AST Call-Graph Analyzer · CVE False-Positive Suppressor · OpenVEX v0.2.0 &amp; SARIF v2.1.0</div>
+    </div>
+    <div class="controls">
+      <select id="targetSelect"></select>
+      <button class="primary" onclick="runScan()">Scan Reachability</button>
+      <button class="success" onclick="runAutoFix()">Auto-Patch &amp; Re-Verify (N -&gt; 0)</button>
+      <button onclick="viewExport('vex')">Inspect OpenVEX JSON</button>
+      <button onclick="viewExport('sarif')">Inspect SARIF v2.1.0</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="metrics-grid" id="metricsGrid"></div>
+
+    <div class="section-title">Call-Graph Reachability Triage Matrix</div>
+    <table>
+      <thead>
+        <tr>
+          <th>CVE &amp; Package</th>
+          <th>Severity</th>
+          <th>Reachability Verdict</th>
+          <th>OpenVEX Status</th>
+          <th>AST Call-Path Witness / Rationale</th>
+        </tr>
+      </thead>
+      <tbody id="findingsBody"></tbody>
+    </table>
+
+    <div id="patchSection" style="display:none;">
+      <div class="section-title">Automated Remediation &amp; In-Memory Verification</div>
+      <div class="card" id="patchSummary"></div>
+      <div id="patchDiffs"></div>
+    </div>
+
+    <div id="exportSection" style="display:none;">
+      <div class="section-title" id="exportTitle">Export Output</div>
+      <pre id="exportPre"></pre>
+    </div>
+
+    <div class="section-title">Live AST Reachability Sandbox</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="metric-label" style="margin-bottom:8px;">Python Application Code</div>
+        <textarea id="sandboxCode">from fastapi import APIRouter
+import yaml
+
+router = APIRouter()
+
+@router.post("/config")
+def load_cfg(raw: str):
+    return parse_helper(raw)
+
+def parse_helper(raw: str):
+    return yaml.load(raw, Loader=yaml.FullLoader)
+
+def dead_legacy_xml(data: bytes):
+    from lxml import etree
+    return etree.fromstring(data)</textarea>
+        <div class="metric-label" style="margin:12px 0 6px;">SBOM Components (name==version, one per line)</div>
+        <textarea id="sandboxSbom" style="min-height:95px;">pyyaml==5.3.1
+lxml==4.9.0
+pillow==9.3.0</textarea>
+        <div style="margin-top:10px;">
+          <button class="primary" onclick="runSandbox()">Analyze Sandbox Snippet</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="metric-label">Live Reachability &amp; OpenVEX Output</div>
+        <pre id="sandboxOut" style="min-height:340px;">Click "Analyze Sandbox Snippet" to inspect live AST call paths and OpenVEX statements.</pre>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const statusBadge = {
+      REACHABLE: '<span class="badge badge-reachable">REACHABLE</span>',
+      UNREACHABLE_DEAD_CODE: '<span class="badge badge-dead">UNREACHABLE_DEAD_CODE</span>',
+      IMPORTED_SAFE_USAGE: '<span class="badge badge-safe">IMPORTED_SAFE_USAGE</span>',
+      NOT_IMPORTED: '<span class="badge badge-unimported">NOT_IMPORTED</span>',
+    };
+
+    async function init() {
+      const res = await fetch('/api/targets');
+      const data = await res.json();
+      const sel = document.getElementById('targetSelect');
+      sel.innerHTML = data.targets.map(t => `<option value="${t.id}">${t.label}</option>`).join('');
+      await runScan();
+    }
+
+    async function runScan() {
+      const target = document.getElementById('targetSelect').value;
+      const res = await fetch(`/api/scan?target=${encodeURIComponent(target)}`);
+      const report = await res.json();
+      renderReport(report);
+    }
+
+    function renderReport(report) {
+      const m = report.metrics;
+      const g = report.graph;
+      const cards = [
+        { label: 'SBOM CVEs Evaluated', val: m.total_cves_evaluated, cls: 'val-cyan' },
+        { label: 'Reachable Blockers', val: m.reachable_cves, cls: m.reachable_cves > 0 ? 'val-rose' : 'val-emerald' },
+        { label: 'Suppressed (not_affected)', val: m.suppressed_cves, cls: 'val-emerald' },
+        { label: 'Noise Reduction', val: `${m.noise_reduction_pct}%`, cls: 'val-violet' },
+        { label: 'AST Entrypoints / Edges', val: `${g.entrypoints_count} / ${g.call_edges}`, cls: 'val-amber' },
+      ];
+      document.getElementById('metricsGrid').innerHTML = cards.map(c =>
+        `<div class="card"><div class="metric-label">${c.label}</div><div class="metric-val ${c.cls}">${c.val}</div></div>`
+      ).join('');
+
+      document.getElementById('findingsBody').innerHTML = report.findings.map(f => {
+        const pathHtml = f.call_path && f.call_path.length
+          ? `<div class="call-path">${f.call_path.join('  -->  ')}</div>`
+          : '';
+        const just = f.vex_justification ? `<div style="color:#94a3b8;font-size:0.77rem;">${f.vex_justification}</div>` : '';
+        return `
+          <tr>
+            <td><strong>${f.cve_id}</strong><br/><span style="color:#94a3b8">${f.package}==${f.installed_version} (fix ${f.fixed_version})</span></td>
+            <td><strong>${f.severity}</strong><br/><span style="color:#94a3b8">${f.cwe}</span></td>
+            <td>${statusBadge[f.status] || f.status}</td>
+            <td><strong>${f.vex_status}</strong>${just}</td>
+            <td>${f.rationale}${pathHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function runAutoFix() {
+      const target = document.getElementById('targetSelect').value;
+      const res = await fetch(`/api/fix?target=${encodeURIComponent(target)}`);
+      const data = await res.json();
+      const box = document.getElementById('patchSection');
+      box.style.display = 'block';
+      document.getElementById('patchSummary').innerHTML = `
+        <strong>In-Memory Re-Scan Verified:</strong>
+        Reachable CVEs dropped <strong>${data.before.reachable_cves} -&gt; ${data.after.reachable_cves}</strong>
+        (Critical/High <strong>${data.before.reachable_critical_high} -&gt; ${data.after.reachable_critical_high}</strong>)
+        across <strong>${data.patches.length}</strong> patch(es). Verified Zero: <strong>${data.verified_zero_reachable}</strong>
+      `;
+      document.getElementById('patchDiffs').innerHTML = data.patches.map(p =>
+        `<div class="card" style="margin-top:12px;"><strong>${p.file}</strong> (${p.cve_id}) — ${p.description}<pre>${escapeHtml(p.unified_diff)}</pre></div>`
+      ).join('');
+    }
+
+    async function viewExport(kind) {
+      const target = document.getElementById('targetSelect').value;
+      const res = await fetch(`/api/${kind}?target=${encodeURIComponent(target)}`);
+      const data = await res.json();
+      document.getElementById('exportSection').style.display = 'block';
+      document.getElementById('exportTitle').textContent = kind === 'vex' ? 'OpenVEX v0.2.0 Document' : 'SARIF v2.1.0 Output (Reachable Sinks Only)';
+      document.getElementById('exportPre').textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function runSandbox() {
+      const code = document.getElementById('sandboxCode').value;
+      const lines = document.getElementById('sandboxSbom').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const components = lines.map(line => {
+        const [name, version] = line.split('==');
+        return { name: (name || '').trim(), version: (version || '0.0.1').trim() };
+      });
+      const res = await fetch('/api/sandbox', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, filename: 'app/sandbox.py', components }),
+      });
+      const out = await res.json();
+      document.getElementById('sandboxOut').textContent = JSON.stringify(out, null, 2);
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    init();
+  </script>
+</body>
+</html>
